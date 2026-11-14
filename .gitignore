@@ -4,25 +4,13 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .idea/
-
-# Raw data is downloaded by src/download_data.py, not committed
 data/raw/*
 !data/raw/.gitkeep
-
-# Private notes (ideation chats, course handout images). Kept local only.
 notes/
-
-# Personal planning docs. Kept local only.
 PRD.md
 CLAUDE.md
 PROJECT_JOURNAL.md
-
-# Secrets. Never commit.
 .env
 .env.*
-
-# Local viva-prep material. Kept local only.
 viva/
-
-# Local editor/agent config
 .claude/
