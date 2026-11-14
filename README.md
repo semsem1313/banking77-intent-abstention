@@ -30,7 +30,7 @@ On the held-out test set (3,080 messages, scored once):
 
 **Takeaway:** most remaining errors come from the label set, not the model. So fix the overlapping intents first, and let confidence decide when to call a human.
 
-- **Live site:** https://semsem1313.github.io/banking77-intent-abstention/ (the main model runs in your browser; see [Website](#website))
+- **Live site:**  [Website](https://semsem1313.github.io/banking77-intent-abstention/)
 - **Data:** BANKING77 (Casanueva et al., 2020, arXiv:2003.04807), CC BY 4.0. It's downloaded from [PolyAI-LDN/task-specific-datasets](https://github.com/PolyAI-LDN/task-specific-datasets) at a pinned commit, with SHA-256 checks. There are 10,003 training and 3,080 test messages across 77 intents.
 
 ## Evaluation design
