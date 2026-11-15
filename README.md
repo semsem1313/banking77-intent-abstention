@@ -33,6 +33,22 @@ On the held-out test set (3,080 messages, scored once):
 - **Live site:**  [Website](https://semsem1313.github.io/banking77-intent-abstention/)
 - **Data:** BANKING77 (Casanueva et al., 2020, arXiv:2003.04807), CC BY 4.0. It's downloaded from [PolyAI-LDN/task-specific-datasets](https://github.com/PolyAI-LDN/task-specific-datasets) at a pinned commit, with SHA-256 checks. There are 10,003 training and 3,080 test messages across 77 intents.
 
+## Data access
+
+**One row is one customer message** (the input: raw text, median 10 words) with the single intent it was labelled with (the target: one of 77). The model sees only the message text — no account data, no history — and predicts when the message arrives.
+
+- **Source:** BANKING77, from [PolyAI-LDN/task-specific-datasets](https://github.com/PolyAI-LDN/task-specific-datasets), pinned to commit `57ec275d` and verified with SHA-256 on download.
+- **Licence:** CC BY 4.0, so it can be downloaded and used freely with attribution. See [Citations](#citations).
+- **No credentials or accounts are needed.** One command fetches it:
+
+  ```bash
+  .venv/Scripts/python -m src.download_data
+  ```
+
+- **The raw files are not committed.** `data/raw/` is gitignored, so the download is the only way to obtain `train.csv` and `test.csv`.
+- **What *is* committed:** the split (`data/processed/train_split.csv`, including the `text` column and every fold assignment) and all results in `reports/`. So the numbers below, and `notebooks/01_eda_and_error_analysis.ipynb`, can be checked in a fresh clone **without** downloading anything.
+- **`data/raw/test.csv` is read by exactly one script**, `src/evaluate_final.py`, which has already run its single evaluation (`reports/final/LOCK`).
+
 ## Evaluation design
 
 - **The test set is used once.** `data/raw/test.csv` is read only by `src/evaluate_final.py`, in a single run after all models are frozen. A test (`tests/test_leakage_guard.py`) enforces this.
@@ -88,6 +104,7 @@ python -m venv .venv
 | `src/evaluate_final.py` | The only reader of `test.csv`. Runs once. |
 | `src/export_web.py` | Exports the model and results for the site |
 | `reports/` | All results as JSON, out-of-fold probabilities, figures, hand labels (`error_labels.csv`), and the final run (`reports/final/`) |
+| `notebooks/` | [`01_eda_and_error_analysis.ipynb`](notebooks/01_eda_and_error_analysis.ipynb) — exploratory data analysis and error analysis. Read-only: it loads committed artefacts, never defines the pipeline, and never touches the test set. Outputs are saved, so it renders on GitHub without being run. |
 | `docs/` | The GitHub Pages site |
 | `tests/` | 39 tests |
 
@@ -293,7 +310,7 @@ The site in `docs/` is plain HTML, CSS, and JavaScript with Chart.js from a CDN.
 - **The CV numbers are slightly optimistic,** because they were used for model selection. The single test-set run gives the unbiased figure.
 - **The bootstrap resamples messages, not near-duplicate groups.** This has little effect, since 98% of groups are single messages.
 - **H1's grouping chains** into one 29-intent group at the pre-registered threshold. Stricter thresholds are reported alongside it.
-- **The coarse categories and the 50 hand labels are the author's own judgements,** and 50 is a small sample. The 95% CI for the "ambiguous label" share is about 52–78%.
+- **The coarse categories and the 50 hand labels are the author's own judgements,** and 50 is a small sample. The 95% CI for the "ambiguous label" share runs from 53% to 79% (computed in [the notebook](notebooks/01_eda_and_error_analysis.ipynb)).
 - **The unseen-intent test is exploratory** and covers only the 10 intents drawn.
 - **Narrowed from the proposal:** a small neural network (MLP) and gradient boosting were dropped to meet the deadline. The random forest uses one fixed configuration rather than a tuned grid.
 - **Course methods only:** pretrained sentence encoders would likely score higher. They're left for future work, evaluated on the same split.

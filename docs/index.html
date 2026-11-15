@@ -102,6 +102,22 @@
     <p><strong>BANKING77</strong> (Casanueva et al., 2020) contains customer messages to a bank, each labelled with one intent such as
       <code>card_arrival</code> or <code>exchange_rate</code>. There are 10,003 training messages, with 35 to 187 per intent, and 3,080 test
       messages, 40 per intent. The files are downloaded at a pinned commit and checked with SHA-256.</p>
+
+    <h3>What one row is</h3>
+    <p><strong>One row is one customer message</strong>, together with the single intent it was labelled with. There are two
+      variables that matter:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Variable</th><th>Role</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td><strong>The input.</strong> The raw message, as the customer wrote it. Median 10 words.</td><td>"I am still waiting on my card?"</td></tr>
+        <tr><td><code>category</code></td><td><strong>The target.</strong> One of 77 intents, exactly one per message.</td><td><code>card_arrival</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The model sees <strong>only the message text</strong> — no account data, no customer history, no earlier turns of the
+      conversation — and predicts the moment the message arrives. That is the setting the whole study assumes: a message comes
+      in, and the system either answers it automatically or passes it to a human.</p>
+
+    <h3>Quality issues</h3>
     <ul>
       <li><strong>4 exact duplicates</strong> are removed, leaving 9,999 training messages.</li>
       <li><strong>153 near-duplicate pairs</strong> (TF-IDF cosine ≥ 0.90) are grouped so a pair never straddles two folds. Otherwise the
@@ -383,7 +399,7 @@
       <li><strong>One intent per message.</strong> Messages with two requests are forced into one label.</li>
       <li><strong>The cost ratio is assumed</strong>, not measured, which is why the handoff figure lets you change it.</li>
       <li><strong>The 50 error labels and the coarse categories are the author's own judgement</strong>, and 50 is a small sample: the
-        95% interval for "ambiguous label" is roughly 52% to 78%.</li>
+        95% interval for "ambiguous label" runs from 53% to 79%.</li>
       <li><strong>The H1 grouping chains</strong> into one large group at the pre-registered threshold.</li>
       <li><strong>The unseen-intent test covers only the 10 intents drawn</strong>, and is exploratory.</li>
       <li><strong>Narrowed from the proposal:</strong> a small neural network and gradient boosting were dropped to meet the deadline,
@@ -429,6 +445,11 @@
 .venv/Scripts/python -m src.export_web       # model and results for this page
 .venv/Scripts/python -m pytest</code></pre>
     <p class="small muted">The in-browser model is checked against Python on 500 messages. <a href="parity.html">Run the parity check</a>.</p>
+    <p>The repository also holds the exploratory analysis behind this page as a notebook —
+      <a href="https://github.com/semsem1313/banking77-intent-abstention/blob/main/notebooks/01_eda_and_error_analysis.ipynb">
+        <code>notebooks/01_eda_and_error_analysis.ipynb</code></a> — covering the class balance, the message lengths, the
+      label-quality problems, the split checks and the error analysis. It reads only committed files, so it runs in a fresh
+      clone without downloading the data or retraining anything.</p>
   </div>
 </section>
 
